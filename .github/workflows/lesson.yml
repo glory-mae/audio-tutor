@@ -1,0 +1,60 @@
+name: Generate Finance Lesson
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Learning channel"
+        required: true
+        default: "finance"
+        type: choice
+        options:
+          - finance
+          - ai
+      topic:
+        description: "Custom topic (leave empty for next curriculum topic / weekly AI briefing)"
+        required: false
+        default: ""
+  # To also run on a schedule later, uncomment (times are UTC):
+  # schedule:
+  #   - cron: "0 22 * * *"   # 6:00 AM Philippine time daily
+
+permissions:
+  contents: write   # allows committing progress.json back to the repo
+
+jobs:
+  lesson:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate and email lesson
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+        run: |
+          CH="${{ github.event.inputs.channel || 'finance' }}"
+          if [ -n "${{ github.event.inputs.topic }}" ]; then
+            python main.py --channel "$CH" "${{ github.event.inputs.topic }}"
+          else
+            python main.py --channel "$CH"
+          fi
+
+      - name: Save curriculum progress
+        run: |
+          git config user.name "finance-tutor-bot"
+          git config user.email "actions@github.com"
+          git add progress.json
+          git diff --cached --quiet || git commit -m "Mark lesson completed"
+          git push
