@@ -5,6 +5,7 @@ channels, news search (restricted to the past week) for news-mode channels.
 `trafilatura` extracts clean article text, capped per source to keep LLM
 input costs minimal.
 """
+import re
 from dataclasses import dataclass
 
 import trafilatura
@@ -43,14 +44,24 @@ def _url_of(r: dict) -> str:
     return r.get("href") or r.get("url") or ""
 
 
+def _on_site(url: str, sites: tuple) -> bool:
+    """Match whole site names, so "x.com" does not also match "vox.com".
+
+    An entry ending in a dot ("amazon.") matches every country version.
+    """
+    return any(
+        re.match(rf"https?://([^/?#]*\.)?{re.escape(site)}" + ("" if site.endswith(".") else r"([/?#:]|$)"), url, re.I)
+        for site in sites
+    )
+
+
 def _rank(results: list[dict], channel: Channel) -> list[dict]:
     """Drop blocked domains; channel's preferred domains first otherwise."""
-    results = [
-        r for r in results
-        if not any(d in _url_of(r) for d in BLOCKED_DOMAINS)
-    ]
+    results = [r for r in results if not _on_site(_url_of(r), BLOCKED_DOMAINS)]
+
     def score(r: dict) -> int:
-        return 0 if any(d in _url_of(r) for d in channel.preferred_domains) else 1
+        return 0 if _on_site(_url_of(r), channel.preferred_domains) else 1
+
     return sorted(results, key=score)
 
 

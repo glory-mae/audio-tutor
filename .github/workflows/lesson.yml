@@ -43,12 +43,14 @@ jobs:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          # Passed as variables so the typed text can never run as a command.
+          CHANNEL: ${{ github.event.inputs.channel || 'finance' }}
+          TOPIC: ${{ github.event.inputs.topic }}
         run: |
-          CH="${{ github.event.inputs.channel || 'finance' }}"
-          if [ -n "${{ github.event.inputs.topic }}" ]; then
-            python main.py --channel "$CH" "${{ github.event.inputs.topic }}"
+          if [ -n "$TOPIC" ]; then
+            python main.py --channel "$CHANNEL" "$TOPIC"
           else
-            python main.py --channel "$CH"
+            python main.py --channel "$CHANNEL"
           fi
 
       - name: Save curriculum progress

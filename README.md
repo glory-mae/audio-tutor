@@ -1,6 +1,6 @@
 # Audio Tutor 🎧
 
-An on-demand agentic pipeline that researches a topic from reliable web sources, verifies and summarizes them with Claude, writes a spoken lesson script, narrates it to MP3 with a free neural voice, and emails it to you. Organized into **channels** — each subject has its own persona, trusted sources, and mode.
+An on-demand AI pipeline that researches a topic from reliable web sources, verifies and summarizes them with Claude, writes a spoken lesson script, narrates it to MP3 with a free neural voice, and emails it to you. Organized into **channels** — each subject has its own persona, trusted sources, and mode.
 
 **Pipeline:** research → verify & summarize → script → narrate → email
 
@@ -60,7 +60,7 @@ Lessons (MP3 + script text) are also saved in `output/` and progress in `progres
 
 The repo includes `.github/workflows/lesson.yml`. Setup once:
 
-1. Create a **private** repo on GitHub and push this project to it (make sure `.env` is NOT pushed — it's for local use only; the workflow uses repo secrets instead).
+1. Push this project to your own GitHub repo. Make it private if you don't want your lesson progress to be public. Never push `.env`: it's for local use only, and the workflow uses repo secrets instead.
 2. In the repo: **Settings → Secrets and variables → Actions → New repository secret**. Add four secrets with the same values as your `.env`: `ANTHROPIC_API_KEY`, `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`, `RECIPIENT_EMAIL`.
 3. Install the **GitHub mobile app**, open your repo → Actions → "Generate Finance Lesson" → **Run workflow**. Optionally type a custom topic, or leave it empty for the next curriculum lesson. Two to three minutes later, the lesson is in your inbox.
 

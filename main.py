@@ -1,4 +1,4 @@
-"""Audio Tutor — an on-demand agentic learning pipeline with multiple channels.
+"""Audio Tutor — an on-demand AI learning pipeline with multiple channels.
 
 Usage:
     python main.py                            # next finance curriculum topic
